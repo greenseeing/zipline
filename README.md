@@ -23,6 +23,32 @@ already matches the latest release and the backends are present, it does
 nothing; otherwise it fetches the latest binary. To pin a version, set
 `ZIPLINE_VERSION=0.1.0` before the command.
 
+## Uninstall
+
+zipline is a single binary and writes no config or data files, so removing it is
+just deleting the binary. Find it first — the installer upgrades whatever copy is
+already on your `PATH`:
+
+```sh
+which zipline
+```
+
+```sh
+# The installer's default when it can use sudo or run as root
+sudo rm -f /usr/local/bin/zipline
+
+# Where it lands when neither is available
+rm -f ~/.local/bin/zipline
+```
+
+The installer also brings in the encryption backends (`age` and `7zip`) through
+your system package manager. They are ordinary packages that other tools may use,
+so they are left alone — remove them yourself if you want them gone:
+
+```sh
+sudo apt remove age 7zip     # or dnf / zypper / pacman
+```
+
 ## Usage
 
 Just run it:
