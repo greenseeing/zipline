@@ -34,11 +34,11 @@ which zipline
 ```
 
 ```sh
-# The installer's default when it can use sudo or run as root
-sudo rm -f /usr/local/bin/zipline
-
-# Where it lands when neither is available
+# The installer's default location
 rm -f ~/.local/bin/zipline
+
+# If you installed when the default was /usr/local/bin
+sudo rm -f /usr/local/bin/zipline
 ```
 
 The installer also brings in the encryption backends (`age` and `7zip`) through

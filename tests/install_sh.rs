@@ -1,10 +1,10 @@
 //! The installer is bash, but its install-location logic is the crux of a real
-//! upgrade bug: a new binary written into `/usr/local/bin` while an older copy
+//! upgrade bug: a new binary written into one directory while an older copy
 //! sits earlier on PATH leaves the old one running. These tests source
 //! `install.sh` and drive that logic directly, so `cargo test --all` guards it.
 
 use std::fs;
-use std::os::unix::fs::PermissionsExt;
+use std::os::unix::fs::{symlink, PermissionsExt};
 use std::process::Command;
 
 fn install_sh() -> String {
@@ -52,12 +52,29 @@ fn installs_over_the_zipline_already_on_path() {
 }
 
 #[test]
-fn falls_back_to_a_standard_dir_when_zipline_is_absent() {
+fn fresh_install_lands_in_user_local_bin() {
     let home = std::env::var("HOME").unwrap();
     let dir = eval_with_path("choose_bindir", "/usr/bin:/bin");
-    assert!(
-        dir == "/usr/local/bin" || dir == format!("{home}/.local/bin"),
-        "unexpected fresh-install bindir: {dir}"
+    assert_eq!(
+        dir,
+        format!("{home}/.local/bin"),
+        "a fresh install should default to ~/.local/bin (no sudo), not /usr/local/bin"
+    );
+}
+
+#[test]
+fn upgrades_resolve_symlink_to_real_binary_directory() {
+    let real = fake_zipline_dir("real");
+    let link_dir = format!("{}/symlinked", env!("CARGO_TARGET_TMPDIR"));
+    fs::create_dir_all(&link_dir).unwrap();
+    let link = format!("{link_dir}/zipline");
+    let _ = fs::remove_file(&link);
+    symlink(format!("{real}/zipline"), &link).unwrap();
+    let path = format!("{link_dir}:/usr/bin:/bin");
+    assert_eq!(
+        eval_with_path("choose_bindir", &path),
+        real,
+        "choose_bindir must resolve the symlink to the real binary's directory, not the link's"
     );
 }
 

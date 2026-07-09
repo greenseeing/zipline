@@ -6,6 +6,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Releases before 0.1.8 predate this file and are not documented here.
 
+## [0.2.0] - 2026-07-09
+
+### Changed
+- Fresh installs now land in `~/.local/bin` instead of `/usr/local/bin` — no
+  sudo needed for the binary. Existing installs keep upgrading in place
+  wherever they already are.
+- `install_binary` stages the download inside the target directory so the final
+  replace is an atomic rename, sidestepping `ETXTBSY` when `zipline update`
+  replaces its own running binary.
+
 ## [0.1.8] - 2026-07-09
 
 No functional changes to zipline itself — this release changes how the binaries
@@ -24,4 +34,5 @@ are produced.
 - `RELEASING.md` — the maintainer runbook for cutting a release.
 - README: an **Uninstall** section.
 
+[0.2.0]: https://codeberg.org/greenseer/zipline/releases/tag/v0.2.0
 [0.1.8]: https://codeberg.org/greenseer/zipline/releases/tag/v0.1.8

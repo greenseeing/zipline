@@ -115,21 +115,13 @@ installed_version() {
 }
 
 # --- install --------------------------------------------------------------
+# Reuse an existing install's directory so re-runs replace in place instead of
+# shadowing it; otherwise default to ~/.local/bin (no sudo for the common case).
 choose_bindir() {
-  # Upgrade the copy already on PATH in place, so the binary the user actually
-  # runs is the one we replace. Installing elsewhere (e.g. always /usr/local/bin)
-  # leaves an older copy earlier on PATH shadowing the update — `zipline` keeps
-  # reporting the old version even though the new one installed fine.
   local existing
   existing="$(command -v "$BIN" 2>/dev/null || true)"
   if [ -n "$existing" ]; then
-    dirname "$existing"
-    return 0
-  fi
-  if [ -w /usr/local/bin ] 2>/dev/null; then
-    echo "/usr/local/bin"
-  elif [ "$(id -u)" -eq 0 ] || command -v sudo >/dev/null 2>&1; then
-    echo "/usr/local/bin"
+    dirname "$(readlink -f "$existing")"
   else
     echo "$HOME/.local/bin"
   fi
@@ -159,22 +151,43 @@ verify_checksum() {
   ok "checksum verified"
 }
 
+# Download + atomically replace the binary. The temp file is staged on the SAME
+# filesystem as the target so the final move is an atomic rename — this
+# sidesteps ETXTBSY ("Text file busy") when zipline is updating its own running
+# binary.
 install_binary() {
   local version="$1" arch="$2" bindir="$3"
   local url="https://codeberg.org/$REPO/releases/download/v${version}/${BIN}-linux-${arch}"
-  local tmp
-  tmp="$(mktemp)"
   step "Downloading $BIN v$version ($arch)"
-  curl -fSL --progress-bar -o "$tmp" "$url" || die "download failed: $url"
+
+  mkdir -p "$bindir" 2>/dev/null || as_root mkdir -p "$bindir"
+
+  local tmp writable=0
+  [ -w "$bindir" ] && writable=1
+  if [ "$writable" -eq 1 ]; then
+    tmp="$bindir/.$BIN.new.$$"
+  else
+    tmp="$(mktemp)"
+  fi
+
+  if ! curl -fSL --progress-bar -o "$tmp" "$url"; then
+    rm -f "$tmp" 2>/dev/null || true
+    die "download failed: $url"
+  fi
   verify_checksum "$tmp" "$url"
   chmod +x "$tmp"
 
-  mkdir -p "$bindir" 2>/dev/null || true
-  if [ -w "$bindir" ]; then
-    mv "$tmp" "$bindir/$BIN"
+  if [ "$writable" -eq 1 ]; then
+    mv -f "$tmp" "$bindir/$BIN"
   else
-    as_root mv "$tmp" "$bindir/$BIN"
-    as_root chmod +x "$bindir/$BIN"
+    # Stage inside $bindir (same filesystem) so the final replace is an atomic
+    # rename. A cross-filesystem mv from /tmp is not atomic and can hit ETXTBSY
+    # when replacing a running binary.
+    local stage="$bindir/.$BIN.new.$$"
+    as_root cp "$tmp" "$stage"
+    as_root chmod +x "$stage"
+    as_root mv -f "$stage" "$bindir/$BIN"
+    rm -f "$tmp" 2>/dev/null || true
   fi
   ok "installed to $bindir/$BIN"
 
