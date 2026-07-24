@@ -1,10 +1,10 @@
 [package]
 name = "zipline"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 description = "A friendly terminal wizard that encrypts your files and folders with one password."
 license = "MIT"
-repository = "https://codeberg.org/greenseer/zipline"
+repository = "https://github.com/greenseeing/zipline"
 readme = "README.md"
 rust-version = "1.76"
 

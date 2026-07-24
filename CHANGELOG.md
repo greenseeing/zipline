@@ -6,6 +6,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Releases before 0.1.8 predate this file and are not documented here.
 
+## [0.2.1] - 2026-07-24
+
+No functional changes to zipline itself — this release moves where it lives.
+
+### Changed
+- zipline is now hosted at [github.com/greenseeing/zipline](https://github.com/greenseeing/zipline);
+  Codeberg's July 2026 Terms of Use disallow projects mostly written with
+  generative-AI tools, so the repo, releases, and CI moved. Releases are now
+  built by GitHub Actions from the same pinned `cargo-zigbuild` image, with the
+  same asset names and per-file SHA-256 sums.
+- `install.sh` and `zipline update` resolve releases from GitHub. Existing
+  installs upgrade normally while the Codeberg repo still answers: its final
+  commit carries this installer, which already points at GitHub. An install
+  that misses that window just re-runs the one-liner from the README.
+
 ## [0.2.0] - 2026-07-09
 
 ### Changed
@@ -34,5 +49,6 @@ are produced.
 - `RELEASING.md` — the maintainer runbook for cutting a release.
 - README: an **Uninstall** section.
 
-[0.2.0]: https://codeberg.org/greenseer/zipline/releases/tag/v0.2.0
-[0.1.8]: https://codeberg.org/greenseer/zipline/releases/tag/v0.1.8
+[0.2.1]: https://github.com/greenseeing/zipline/releases/tag/v0.2.1
+[0.2.0]: https://github.com/greenseeing/zipline/releases/tag/v0.2.0
+[0.1.8]: https://github.com/greenseeing/zipline/releases/tag/v0.1.8

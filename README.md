@@ -13,7 +13,7 @@ anywhere.
 ## Install
 
 ```sh
-curl -fsSL https://codeberg.org/greenseer/zipline/raw/branch/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/greenseeing/zipline/main/install.sh | bash
 ```
 
 The installer detects `apt` or `dnf`, installs the encryption backends, and
@@ -180,7 +180,7 @@ or a working GUI — **Ark** (`sudo apt install ark`) or **file-roller**
 ## Building from source
 
 ```sh
-git clone https://codeberg.org/greenseer/zipline
+git clone https://github.com/greenseeing/zipline
 cd zipline
 cargo build --release
 # binary at target/release/zipline

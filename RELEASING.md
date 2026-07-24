@@ -1,29 +1,16 @@
 # Releasing zipline
 
-Releases are built and published by Woodpecker CI on Codeberg. Pushing a `v*`
-tag triggers `.woodpecker.yml`, which cross-compiles static musl binaries
+Releases are built and published by GitHub Actions. Pushing a `v*` tag triggers
+`.github/workflows/release.yml`, which cross-compiles static musl binaries
 (amd64 + arm64) and publishes them — with SHA-256 sums and `install.sh` — to a
-Codeberg release. `install.sh` / `zipline update` then resolve the latest
+GitHub release. `install.sh` / `zipline update` then resolve the latest
 release and download the binary for the host architecture.
 
-## One-time CI setup
+There is no one-time CI setup: the workflow authenticates with its own run
+token, granted `contents: write` inside the workflow file itself.
 
-Do this **before** pushing your first tag. A tag pipeline that runs without the
-secret builds fine and then fails at the publish step, leaving a tag with no
-release behind it.
-
-1. Enable the repo in Woodpecker: <https://ci.codeberg.org/repos/add> → select
-   `greenseer/zipline`.
-2. Generate a Codeberg access token: **Settings → Applications → Manage Access
-   Tokens → Generate Token**, scope **`write:repository`** (copy it now — it is
-   shown once).
-3. Add it as a Woodpecker repo secret named **`codeberg_token`** (Repository →
-   **Settings → Secrets**). Repo secrets are automatically available to `tag`
-   pipelines — no per-event configuration needed.
-
-Codeberg's shared runners are amd64-only; the arm64 binary is cross-compiled
-with `cargo zigbuild`. Per Codeberg's shared-runner request, the build caps
-cargo at `-j 4`.
+GitHub's runners are amd64-only; the arm64 binary is cross-compiled with
+`cargo zigbuild`.
 
 ## Cutting a release
 
@@ -53,13 +40,13 @@ cargo at `-j 4`.
    `cargo install cargo-zigbuild --locked`) — see the manual release below.
 
 5. Commit, tag, and push. The tag must point at the commit that carries the
-   final `.woodpecker.yml`; Woodpecker reads the config from the tagged commit,
-   not from `main`.
+   final `.github/workflows/release.yml`; Actions reads the workflow from the
+   tagged commit, not from `main`.
 
    ```bash
    git commit -am "Release x.y.z"
    git tag -a vx.y.z -m "zipline x.y.z"
-   git push origin main         # push event: no pipeline (when: only matches tags)
+   git push origin main         # push event: no workflow (on: only matches tags)
    git push origin vx.y.z       # tag event: builds and publishes the release
    ```
 
@@ -83,7 +70,7 @@ yourself.
 rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
 cargo install cargo-zigbuild --locked   # needs zig on PATH — https://ziglang.org/download
 
-cargo zigbuild --release --locked -j 4 \
+cargo zigbuild --release --locked \
   --target x86_64-unknown-linux-musl \
   --target aarch64-unknown-linux-musl --bin zipline
 
@@ -94,8 +81,8 @@ cp install.sh dist/install.sh
 ( cd dist && for f in zipline-linux-amd64 zipline-linux-arm64; do sha256sum "$f" > "$f.sha256"; done )
 ```
 
-Then create a release for the tag on Codeberg (**Releases → New release →**
-select `vx.y.z`) and upload every file in `dist/`: the two binaries, their
+Then create a release for the tag on GitHub (**Releases → Draft a new release
+→** select `vx.y.z`) and upload every file in `dist/`: the two binaries, their
 `.sha256` files, and `install.sh`. Asset names must stay exactly
 `zipline-linux-<arch>` and `zipline-linux-<arch>.sha256` — `install.sh` resolves
 them by that name, and refuses to install a binary whose `.sha256` sidecar is
