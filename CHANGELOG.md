@@ -6,6 +6,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Releases before 0.1.8 predate this file and are not documented here.
 
+## [0.2.2] - 2026-08-18
+
+### Changed
+- `zipline update` and the README one-liner fetch `install.sh` from the latest
+  release's assets instead of `raw.githubusercontent.com`, which GitHub
+  rate-limits per IP for unauthenticated fetches (HTTP 429).
+- The installer resolves the latest version from the `/releases/latest`
+  redirect instead of the GitHub API, whose unauthenticated 60-per-hour budget
+  is shared by everything on the same IP.
+
+### Fixed
+- When the release tag cannot be resolved, the installer names the endpoint and
+  suggests pinning (`ZIPLINE_VERSION=x.y.z`) instead of asking "is the network
+  up?", and `zipline update` includes the updater's exit status in its error.
+
 ## [0.2.1] - 2026-07-24
 
 No functional changes to zipline itself — this release moves where it lives.
@@ -49,6 +64,7 @@ are produced.
 - `RELEASING.md` — the maintainer runbook for cutting a release.
 - README: an **Uninstall** section.
 
+[0.2.2]: https://github.com/greenseeing/zipline/releases/tag/v0.2.2
 [0.2.1]: https://github.com/greenseeing/zipline/releases/tag/v0.2.1
 [0.2.0]: https://github.com/greenseeing/zipline/releases/tag/v0.2.0
 [0.1.8]: https://github.com/greenseeing/zipline/releases/tag/v0.1.8
