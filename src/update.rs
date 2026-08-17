@@ -12,11 +12,13 @@ use anyhow::{bail, Context, Result};
 
 use crate::backend::which;
 
-/// The installer is fetched from the `main` branch on GitHub. It resolves and
+/// The installer is fetched from the latest release's assets, not from
+/// raw.githubusercontent.com — GitHub rate-limits unauthenticated raw fetches
+/// per IP, while release-asset downloads are not throttled. It resolves and
 /// installs the latest release (the binary it downloads is checksum-verified
 /// separately).
 fn installer_url() -> String {
-    "https://raw.githubusercontent.com/greenseeing/zipline/main/install.sh".to_string()
+    "https://github.com/greenseeing/zipline/releases/latest/download/install.sh".to_string()
 }
 
 /// The shell pipeline that downloads and runs the installer. `pipefail` makes a
@@ -42,7 +44,7 @@ pub fn run() -> Result<()> {
         .context("could not launch the updater")?;
 
     if !status.success() {
-        bail!("the updater did not finish successfully");
+        bail!("the updater did not finish successfully ({status})");
     }
     Ok(())
 }
@@ -52,12 +54,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn pipeline_fetches_the_installer_from_github_main() {
+    fn pipeline_fetches_the_installer_from_the_latest_release() {
         let p = installer_pipeline();
         assert!(p.contains("set -o pipefail"), "missing pipefail guard: {p}");
         assert!(
-            p.contains("https://raw.githubusercontent.com/greenseeing/zipline/main/install.sh"),
-            "installer not fetched from the GitHub raw main URL: {p}"
+            p.contains(
+                "https://github.com/greenseeing/zipline/releases/latest/download/install.sh"
+            ),
+            "installer not fetched from the release assets: {p}"
+        );
+        assert!(
+            !p.contains("raw.githubusercontent.com"),
+            "raw.githubusercontent.com is IP-rate-limited for unauthenticated fetches: {p}"
         );
         assert!(
             !p.contains("codeberg"),

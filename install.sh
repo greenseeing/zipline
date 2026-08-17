@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # zipline installer — safe to re-run; upgrades in place when a newer release exists.
 #
-#   curl -fsSL https://raw.githubusercontent.com/greenseeing/zipline/main/install.sh | bash
+#   curl -fsSL https://github.com/greenseeing/zipline/releases/latest/download/install.sh | bash
 #
 set -euo pipefail
 
@@ -97,15 +97,20 @@ install_backends() {
 
 # --- versions -------------------------------------------------------------
 latest_version() {
-  # An explicit pin skips the API entirely.
+  # An explicit pin skips the network entirely.
   if [ -n "${ZIPLINE_VERSION:-}" ]; then
     printf '%s' "${ZIPLINE_VERSION#v}"
     return 0
   fi
-  # Resolve the newest release tag (e.g. v0.1.0 -> 0.1.0) via the GitHub API.
-  local body
-  body="$(curl -sSL "https://api.github.com/repos/$REPO/releases/latest" 2>/dev/null || true)"
-  printf '%s' "$body" | sed -n 's/.*"tag_name"[[:space:]]*:[[:space:]]*"v\{0,1\}\([^"]*\)".*/\1/p' | head -n1
+  # Resolve the newest release tag (e.g. v0.1.0 -> 0.1.0) from the redirect of
+  # /releases/latest. Unlike api.github.com (shared 60/hr per-IP budget) and
+  # raw.githubusercontent.com, this endpoint is not rate-limited when
+  # unauthenticated.
+  local tag_url
+  tag_url="$(curl -fsS -o /dev/null -w '%{redirect_url}' "https://github.com/$REPO/releases/latest" 2>/dev/null || true)"
+  case "$tag_url" in
+    */releases/tag/v*) printf '%s' "${tag_url##*/tag/v}" ;;
+  esac
 }
 
 installed_version() {
@@ -211,7 +216,7 @@ main() {
   current="$(installed_version)"
 
   if [ -z "$latest" ]; then
-    die "could not determine the latest release (is the network up?)"
+    die "could not resolve the latest release tag from https://github.com/$REPO/releases/latest — check the network, or pin one: ZIPLINE_VERSION=x.y.z"
   fi
 
   # Nothing to do: skip the package manager entirely so a re-run is a fast no-op.

@@ -13,7 +13,7 @@ anywhere.
 ## Install
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/greenseeing/zipline/main/install.sh | bash
+curl -fsSL https://github.com/greenseeing/zipline/releases/latest/download/install.sh | bash
 ```
 
 The installer detects `apt` or `dnf`, installs the encryption backends, and
