@@ -6,7 +6,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Releases before 0.1.8 predate this file and are not documented here.
 
-## [Unreleased]
+## [0.2.3] - 2026-12-14
 
 ### Security
 - anyhow 1.0.102 → 1.0.105 (RUSTSEC-2026-0190)
@@ -20,7 +20,7 @@ Releases before 0.1.8 predate this file and are not documented here.
 - nix 0.31.3 → 0.32.0. `openpty` and `termios` are unchanged; the breaking changes are `accept` returning `OwnedFd` and `vmsplice` becoming unsafe, neither of which this crate calls.
 
 ### Fixed
-- README pin example shows the current release, 0.2.2.
+- README pin example shows the current release, 0.2.3.
 
 ## [0.2.2] - 2026-08-18
 
@@ -80,6 +80,7 @@ are produced.
 - `RELEASING.md` — the maintainer runbook for cutting a release.
 - README: an **Uninstall** section.
 
+[0.2.3]: https://github.com/greenseeing/zipline/releases/tag/v0.2.3
 [0.2.2]: https://github.com/greenseeing/zipline/releases/tag/v0.2.2
 [0.2.1]: https://github.com/greenseeing/zipline/releases/tag/v0.2.1
 [0.2.0]: https://github.com/greenseeing/zipline/releases/tag/v0.2.0
