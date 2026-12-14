@@ -4,7 +4,7 @@
 #
 # Image tags on cargo-zigbuild are the tool version, not the Rust version —
 # 0.23.0 ships Rust 1.93.0; older-looking tags can carry a Rust below this
-# crate's 1.76 MSRV. GitHub's runners are amd64-only; the arm64 binary is
+# crate's 1.88 MSRV. GitHub's runners are amd64-only; the arm64 binary is
 # cross-compiled, exactly as it was on Codeberg's.
 name: release
 
@@ -18,13 +18,13 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
-    container: ghcr.io/rust-cross/cargo-zigbuild:0.23.0
+    container: ghcr.io/rust-cross/cargo-zigbuild:0.23.0@sha256:b8364c2c60cdcc9b95c402d17654bff517410926a35678bd89dd924b8158d6ae
     defaults:
       run:
         # Container jobs default to sh; the build step below is written for bash.
         shell: bash
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: build
         run: |
           rustup target add x86_64-unknown-linux-musl aarch64-unknown-linux-musl
@@ -36,7 +36,7 @@ jobs:
           # Per-file sidecars, not one combined sum file: install.sh fetches `<asset>.sha256`.
           cd dist && for f in zipline-linux-amd64 zipline-linux-arm64; do sha256sum "$f" > "$f.sha256"; done
       - name: publish
-        uses: softprops/action-gh-release@v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
           files: dist/*
           # Explicit: a release left drafted serves nothing — /releases/latest

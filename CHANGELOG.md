@@ -6,6 +6,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 Releases before 0.1.8 predate this file and are not documented here.
 
+## [Unreleased]
+
+### Security
+- anyhow 1.0.102 → 1.0.105 (RUSTSEC-2026-0190)
+- rustix 1.1.4 → 1.1.6 (RUSTSEC-2026-0486)
+- lru 0.16.4 → 0.18.5 (RUSTSEC-2026-0253), via ratatui 0.30.2
+- serde_json 1.0.150 → 1.0.157 (RUSTSEC-2026-0649, RUSTSEC-2026-0650, RUSTSEC-2026-0659)
+
+### Changed
+- Minimum supported Rust is 1.88. ratatui 0.30.2 requires it; 0.30.0 already required 1.86, so the old 1.76 floor was already too low.
+- Locked dependencies updated within their current ranges (libc 0.2.186 → 0.2.191, nix 0.31.3 → 0.31.4, zeroize 1.9.0 → 1.9.2, ratatui 0.30.0 → 0.30.2).
+
+### Fixed
+- README pin example shows the current release, 0.2.2.
+
 ## [0.2.2] - 2026-08-18
 
 ### Changed

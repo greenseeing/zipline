@@ -21,7 +21,7 @@ drops a single `zipline` binary in place (verifying its published SHA-256
 checksum first). **Re-run it any time to upgrade** — when the installed version
 already matches the latest release and the backends are present, it does
 nothing; otherwise it fetches the latest binary. To pin a version, set
-`ZIPLINE_VERSION=0.1.0` before the command.
+`ZIPLINE_VERSION=0.2.2` before the command.
 
 ## Uninstall
 

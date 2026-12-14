@@ -6,7 +6,7 @@ description = "A friendly terminal wizard that encrypts your files and folders w
 license = "MIT"
 repository = "https://github.com/greenseeing/zipline"
 readme = "README.md"
-rust-version = "1.76"
+rust-version = "1.88"
 
 [[bin]]
 name = "zipline"
