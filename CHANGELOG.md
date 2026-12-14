@@ -17,6 +17,7 @@ Releases before 0.1.8 predate this file and are not documented here.
 ### Changed
 - Minimum supported Rust is 1.88. ratatui 0.30.2 requires it; 0.30.0 already required 1.86, so the old 1.76 floor was already too low.
 - Locked dependencies updated within their current ranges (libc 0.2.186 → 0.2.191, nix 0.31.3 → 0.31.4, zeroize 1.9.0 → 1.9.2, ratatui 0.30.0 → 0.30.2).
+- nix 0.31 → 0.32. `openpty` and `termios` are unchanged; the breaking changes are `accept` returning `OwnedFd` and `vmsplice` becoming unsafe, neither of which this crate calls.
 
 ### Fixed
 - README pin example shows the current release, 0.2.2.
